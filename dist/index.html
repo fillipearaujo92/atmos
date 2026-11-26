@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
   <link rel="stylesheet" href="sidebar.css?v=18">
   <link rel="stylesheet" href="weather-scene.css?v=8">
-  <link rel="stylesheet" href="dashboard-fit.css?v=3">
+  <link rel="stylesheet" href="dashboard-fit.css?v=4">
   <link rel="stylesheet" href="screen-weather.css?v=7">
   <link rel="stylesheet" href="lunar.css">
   <link rel="stylesheet" href="leaflet.css">
@@ -31,7 +31,8 @@
   <script src="radar.js?v=4" defer></script>
   <script src="weather-details.js?v=2" defer></script>
   <script src="weather-alerts.js?v=2" defer></script>
-  <script src="app.js?v=18" defer></script>
+  <script src="app.js?v=19" defer></script>
+  <script src="clock-format-menu.js?v=1" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -95,13 +96,23 @@
                   <span class="city-clock-label">Hora local</span>
                   <time id="city-local-time"><span id="city-clock-digits"></span> <span id="city-clock-period" hidden></span></time>
                 </span>
-                <label class="city-clock-format">
-                  <span id="city-clock-format-value" aria-hidden="true">24h</span>
-                  <select id="city-clock-format" aria-label="Formato da hora local">
-                    <option value="24">24 horas</option>
-                    <option value="12">12 horas (AM/PM)</option>
-                  </select>
-                </label>
+                <div class="city-clock-format">
+                  <input id="city-clock-format" type="hidden" value="24">
+                  <button class="city-clock-format-toggle" id="city-clock-format-toggle" type="button"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="city-clock-format-options"
+                    aria-labelledby="city-clock-format-label city-clock-format-value">
+                    <span class="sr-only" id="city-clock-format-label">Formato da hora local</span>
+                    <span id="city-clock-format-value">24h</span>
+                  </button>
+                  <div class="city-clock-format-options" id="city-clock-format-options" role="menu" aria-labelledby="city-clock-format-label" hidden>
+                    <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-clock-format="24">
+                      <span class="city-clock-option-badge" aria-hidden="true">24</span><span>24 horas</span>
+                    </button>
+                    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-clock-format="12">
+                      <span class="city-clock-option-badge" aria-hidden="true">12</span><span>12 horas (AM/PM)</span>
+                    </button>
+                  </div>
+                </div>
               </div>
               <button type="button" id="favorite" class="favorite" title="Remover dos favoritos" aria-label="Remover dos favoritos" aria-pressed="true"><i data-icon="star"></i></button>
             </div>

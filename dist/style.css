@@ -9,6 +9,8 @@
   --raised: inset 0 1px 1px #fff, 0 2px 3px #263b5810, 0 10px 24px #3d577f10;
 }
 * { box-sizing: border-box; }
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 body {
   margin: 0;
   min-width: 290px;
@@ -109,16 +111,58 @@ i[data-icon] { display: inline-flex; flex: none; align-items: center; justify-co
   font-variant-numeric: tabular-nums; letter-spacing: -.04em;
 }
 #city-clock-period { color: var(--blue); font-size: .52em; letter-spacing: .025em; }
-.city-clock-format {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 5px;
-  min-height: 44px; min-width: 49px; border-left: 1px solid var(--line); border-radius: 0 8px 8px 0;
-  color: var(--blue); font-size: .73rem; font-weight: 800;
+.city-clock-format { position: relative; border-left: 1px solid var(--line); }
+.city-clock-format-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 48px; padding: 0 8px; border: 0; border-radius: 0 8px 8px 0;
+  background: transparent; color: var(--blue); font-size: .73rem; font-weight: 800;
 }
-.city-clock-format::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
-.city-clock-format select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.city-clock-format:is(:hover, :focus-within) { background: color-mix(in srgb, var(--blue) 10%, transparent); }
-.city-clock-format:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
-body[data-fx-phase="night"] .city-clock { --clock-highlight: #9abdff20; }
+.city-clock-format-toggle::after {
+  content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.city-clock-format-toggle[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+.city-clock-format-toggle:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+}
+.city-clock-format-options {
+  position: absolute; z-index: 8; inset-block-start: calc(100% + 9px); inset-inline-end: 0;
+  inline-size: max-content; min-inline-size: 11rem; display: grid; gap: 3px; padding: 5px;
+  border: 1px solid var(--clock-menu-border, #b7cce0); border-radius: 13px;
+  background: var(--clock-menu-surface, linear-gradient(145deg, #f9fcfff7, #e5eef8f7));
+  box-shadow: inset 0 1px 0 var(--clock-menu-glint, #fff), 0 10px 27px #0c2a4b35;
+  backdrop-filter: blur(12px) saturate(130%);
+  animation: city-clock-menu-open 150ms ease-out both;
+}
+.city-clock-format-options button {
+  display: grid; grid-template-columns: 25px minmax(0, 1fr) 10px; align-items: center; gap: 7px;
+  min-height: 44px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--ink); text-align: start; font-size: .78rem; font-weight: 750;
+}
+.city-clock-format-options button[aria-checked="true"] {
+  border-color: color-mix(in srgb, var(--blue) 24%, transparent);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+}
+.city-clock-format-options button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--blue) 20%, transparent);
+}
+.city-clock-format-options button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.city-clock-format-options button[aria-checked="true"]::after {
+  content: ""; justify-self: center; width: 5px; height: 9px; margin-top: -3px;
+  border: solid var(--blue); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.city-clock-option-badge {
+  display: grid; place-items: center; height: 24px; border-radius: 6px; color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 12%, transparent); font-size: .72rem; font-weight: 800;
+}
+@keyframes city-clock-menu-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .city-clock-format-options { animation: none; } }
+body[data-fx-phase="night"] .city-clock {
+  --clock-highlight: #9abdff20;
+  --clock-menu-surface: linear-gradient(145deg, #253a57f7, #192941f7);
+  --clock-menu-border: var(--night-border);
+  --clock-menu-glint: #b9d7ff28;
+}
 h1 { font: 800 clamp(2.1rem,3.6vw,3.05rem)/1.07 var(--title); letter-spacing: -.062em; }
 .city-date { color: var(--muted); font-size: .89rem; margin-top: 7px; }
 .favorite {

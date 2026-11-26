@@ -176,6 +176,7 @@ const formatDay = (iso, formatter = dateFormat) => formatter.format(new Date(iso
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const hour = (iso) => iso?.slice(11, 16) || "—";
 const limit = (value, min, max) => Math.max(min, Math.min(max, value));
+const heavyRainCodes = new Set([65, 67, 82]);
 const weather = (code, isDay = 1) => {
   if (code === 0) return [isDay ? tr("Céu limpo", "Clear sky", "Cielo despejado") : tr("Noite limpa", "Clear night", "Noche despejada"), isDay ? "sun" : "moon"];
   if (code === 1 || code === 2) return [tr("Parcialmente nublado", "Partly cloudy", "Parcialmente nublado"), "partly"];
@@ -184,6 +185,10 @@ const weather = (code, isDay = 1) => {
   if (code === 75 || code === 86) return [tr("Neve intensa", "Heavy snow", "Nevada intensa"), "snow"];
   if ([71, 73, 77, 85].includes(code)) return [tr("Neve"), "snow"];
   if (code >= 95) return [tr("Trovoadas", "Thunderstorms", "Tormentas eléctricas"), "storm"];
+  if (heavyRainCodes.has(code)) {
+    const label = code === 67 ? tr("Chuva congelante forte", "Heavy freezing rain", "Lluvia engelante intensa") : tr("Chuva forte");
+    return [label, "rain"];
+  }
   if (code >= 80) return [tr("Pancadas de chuva", "Rain showers", "Chubascos"), "rain"];
   if (code >= 61) return [tr("Chuva"), "rain"];
   if (code >= 51) return [tr("Garoa", "Drizzle", "Llovizna"), "rain"];
@@ -273,7 +278,7 @@ function renderScreenWeather() {
   const hot = isHeatScene(sky, weather);
   const storm = sky === "storm" || sky === "hurricane";
   const raining = storm || sky === "rain";
-  const heavy = storm || (raining && [65, 67, 81, 82].includes(weather.weather_code));
+  const heavy = storm || (raining && heavyRainCodes.has(weather.weather_code));
   const reduced = weatherMotion.matches;
   const body = document.body;
   if (body.dataset.fxSky === "storm" && sky !== "storm") stopThunder();
