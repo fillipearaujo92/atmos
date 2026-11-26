@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8eef4">
+  <meta name="description" content="Radar de chuva, previsão por hora, próximos sete dias e qualidade do ar para a sua cidade.">
+  <title>Atmos — Previsão do tempo</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="sidebar.css?v=18">
+  <link rel="stylesheet" href="weather-scene.css?v=8">
+  <link rel="stylesheet" href="dashboard-fit.css?v=3">
+  <link rel="stylesheet" href="screen-weather.css?v=7">
+  <link rel="stylesheet" href="lunar.css">
+  <link rel="stylesheet" href="leaflet.css">
+  <link rel="stylesheet" href="radar.css?v=2">
+  <link rel="stylesheet" href="weather-details.css?v=3">
+  <link rel="stylesheet" href="weather-alerts.css?v=1">
+  <link rel="stylesheet" href="atmos-theme.css?v=1">
+  <script src="locale.js?v=2" defer></script>
+  <script src="glass-rain.js?v=5" defer></script>
+  <script src="snow-screen.js?v=1" defer></script>
+  <script src="astronomy.browser.min.js" defer></script>
+  <script src="lunar.js?v=2" defer></script>
+  <script src="leaflet.js" defer></script>
+  <script src="radar-motion.js?v=1" defer></script>
+  <script src="radar.js?v=4" defer></script>
+  <script src="weather-details.js?v=2" defer></script>
+  <script src="weather-alerts.js?v=2" defer></script>
+  <script src="app.js?v=18" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Menu lateral">
+      <a class="brand" href="#visao-geral" aria-label="Atmos, início do painel">
+        <span class="brand-icon" data-icon="brand"></span><span class="brand-wordmark">atmos<span class="brand-dot">.</span></span>
+      </a>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar-content" aria-label="Recolher barra lateral" title="Recolher barra lateral">
+        <i data-icon="chevrons-left"></i>
+      </button>
+      <div class="sidebar-panel" id="sidebar-content">
+        <div class="sidebar-panel-inner">
+          <section class="side-content" aria-labelledby="saved-title">
+            <div class="saved-heading"><h2 class="saved-title" id="saved-title">Cidades salvas</h2><button class="bare" id="add-city" type="button" aria-label="Buscar uma cidade para salvar" title="Buscar cidade"><i data-icon="plus"></i></button></div>
+            <div class="saved" id="saved-cities"></div>
+          </section>
+          <button type="button" class="sidebar-details" id="sidebar-details" aria-haspopup="dialog" aria-label="Abrir dados do tempo">
+            <span class="sidebar-details-icon" data-icon="bars"></span><span class="sidebar-details-label"><strong>Dados do tempo</strong><small>Previsão e qualidade do ar</small></span>
+          </button>
+          <a class="sidebar-source" href="https://open-meteo.com/" target="_blank" rel="noopener" aria-label="Fonte dos dados meteorológicos, Open-Meteo" title="Fonte dos dados meteorológicos"><i data-icon="activity"></i><span>Open-Meteo</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="visao-geral">
+      <header class="toolbar">
+        <div class="toolbar-label"><i data-icon="grid"></i><span>Meu painel</span></div>
+        <div class="toolbar-controls">
+          <form class="search" id="city-search" role="search" autocomplete="off">
+            <i data-icon="search"></i>
+            <input id="city-query" type="search" placeholder="Buscar cidade" aria-label="Buscar cidade" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+            <kbd id="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+            <div id="search-results" role="listbox" aria-label="Cidades encontradas" hidden></div>
+            <span id="search-feedback" class="sr-only" role="status"></span>
+          </form>
+          <button class="tool-button weather-alert-button" id="weather-alert-trigger" type="button" title="Alertas meteorológicos" aria-label="Alertas meteorológicos" aria-haspopup="dialog" aria-controls="weather-alert-dialog"><i data-icon="bell"></i><span class="weather-alert-count" id="weather-alert-count" aria-hidden="true" hidden></span></button>
+          <button class="tool-button" id="geolocate" type="button" title="Usar minha localização" aria-label="Usar minha localização"><i data-icon="locate"></i></button>
+          <div class="unit-toggle" role="group" aria-label="Unidade de temperatura">
+            <button type="button" data-temp-unit="C" aria-pressed="true">°C</button><button type="button" data-temp-unit="F" aria-pressed="false">°F</button>
+          </div>
+          <label class="tool-button language-picker" title="Idioma">
+            <i data-icon="globe"></i><span id="language-code" aria-hidden="true">PT</span>
+            <select id="language-select" aria-label="Idioma">
+              <option value="pt" lang="pt-BR">Português</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option>
+            </select>
+          </label>
+        </div>
+        <p class="sr-only" id="location-toast-announcement" role="status"></p>
+        <p class="sr-only" id="radar-arrival-announcement" role="status"></p>
+      </header>
+
+      <section class="intro" aria-labelledby="city-name">
+        <div>
+          <div class="eyebrow"><i data-icon="pin"></i><span id="city-region">SÃO PAULO, BRASIL</span></div>
+          <div class="city-line">
+            <h1 id="city-name" tabindex="-1">São Paulo</h1>
+            <div class="city-actions">
+              <div class="city-clock" id="city-clock" hidden>
+                <i class="city-clock-icon" data-icon="clock"></i>
+                <span class="city-clock-face">
+                  <span class="city-clock-label">Hora local</span>
+                  <time id="city-local-time"><span id="city-clock-digits"></span> <span id="city-clock-period" hidden></span></time>
+                </span>
+                <label class="city-clock-format">
+                  <span id="city-clock-format-value" aria-hidden="true">24h</span>
+                  <select id="city-clock-format" aria-label="Formato da hora local">
+                    <option value="24">24 horas</option>
+                    <option value="12">12 horas (AM/PM)</option>
+                  </select>
+                </label>
+              </div>
+              <button type="button" id="favorite" class="favorite" title="Remover dos favoritos" aria-label="Remover dos favoritos" aria-pressed="true"><i data-icon="star"></i></button>
+            </div>
+          </div>
+          <p id="city-date" class="city-date">Carregando data local…</p>
+        </div>
+        <div class="freshness">
+          <span id="status-dot"></span><span id="data-status" role="status">Consultando previsão</span>
+          <button class="bare" id="refresh" type="button" title="Atualizar previsão" aria-label="Atualizar previsão"><i data-icon="refresh"></i></button>
+          <button class="bare effects-trigger" id="effects-trigger" type="button" title="Ver efeitos do tempo" aria-label="Ver efeitos do tempo" aria-haspopup="dialog"><i data-icon="sparkles"></i><span>Efeitos</span></button>
+          <button class="bare effects-stop" id="demo-stop" type="button" title="Encerrar simulação" aria-label="Encerrar simulação" hidden><span id="demo-label"></span><i data-icon="close"></i></button>
+        </div>
+      </section>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <div class="dashboard" id="dashboard" aria-busy="true">
+        <section class="current card" id="current-weather" data-sky="overcast" data-period="day" aria-labelledby="current-title">
+          <div class="sky-backdrop" aria-hidden="true">
+            <div class="sky-vapor"></div>
+            <div class="sky-photograph"></div>
+            <div class="sky-stars"></div>
+            <img class="weather-moon" src="assets/lua-3d.webp" alt="" decoding="async">
+          </div>
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="weather-glass" aria-hidden="true">
+            <div class="glass-reflection"></div>
+            <div class="glass-snow" id="glass-snow"></div>
+          </div>
+          <div class="weather-scene" aria-hidden="true">
+            <img class="weather-cloud" src="assets/nuvem-3d.webp" alt="" fetchpriority="high" decoding="async">
+          </div>
+          <div class="current-head">
+            <h2 id="current-title"><i data-icon="weather"></i> Tempo agora</h2>
+            <div class="current-tools">
+              <span class="current-time"><i data-icon="clock"></i><span id="current-time">—</span></span>
+              <button class="current-time rain-toggle" id="rain-toggle" type="button" title="Pausar animações" aria-label="Pausar animações" hidden><i data-icon="pause"></i></button>
+            </div>
+          </div>
+          <div class="current-body">
+            <div class="current-temperature" id="current-temperature">—</div>
+            <div id="current-condition" class="current-condition">Carregando previsão</div>
+            <div class="current-range"><span><i data-icon="up"></i><span id="current-max">—</span></span><span><i data-icon="down"></i><span id="current-min">—</span></span></div>
+          </div>
+          <div class="current-bottom"><i data-icon="thermometer"></i><span>Sensação térmica</span><strong id="current-feels">—</strong></div>
+        </section>
+
+        <section class="hourly card" id="por-hora" aria-labelledby="hourly-title">
+          <h2 class="sr-only" id="hourly-title">Radar de chuva</h2>
+          <div class="forecast-switcher" role="group" aria-label="Exibição do painel de precipitação">
+            <button type="button" data-forecast-view="radar" aria-controls="radar-panel" aria-pressed="true"><i data-icon="radar"></i>Radar</button>
+            <button type="button" data-forecast-view="hourly" aria-controls="hourly-panel" aria-pressed="false"><i data-icon="clock"></i>Por hora</button>
+          </div>
+          <div class="radar-panel" id="radar-panel">
+            <div class="radar-map-wrap">
+              <div class="radar-map" id="radar-map" role="region" aria-label="Mapa do radar de chuva"></div>
+              <button class="radar-center" id="radar-center" type="button" aria-label="Centralizar radar na cidade" title="Centralizar na cidade" disabled><i data-icon="locate"></i></button>
+              <p class="radar-map-feedback" id="radar-map-feedback"></p>
+            </div>
+            <div class="radar-timeline">
+              <button class="radar-play" id="radar-play" type="button" aria-label="Reproduzir histórico do radar" title="Reproduzir histórico do radar" disabled><span id="radar-play-icon" aria-hidden="true">▶</span></button>
+              <input id="radar-scrubber" type="range" min="0" max="0" value="0" aria-label="Horário do quadro de radar" disabled>
+              <time id="radar-time">—</time>
+            </div>
+            <div class="radar-footer">
+              <span id="radar-status" role="status">Carregando radar</span>
+              <button id="radar-retry" type="button" hidden>Recarregar</button>
+              <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>
+            </div>
+          </div>
+          <div id="hourly-panel" class="hourly-panel" aria-label="Previsão para as próximas 24 horas" hidden>
+            <div class="chart-tabs" role="group" aria-label="Indicador da previsão por hora">
+              <button type="button" data-series="temperature" aria-pressed="true"><i data-icon="thermometer"></i>Temperatura</button>
+              <button type="button" data-series="rain" aria-pressed="false"><i data-icon="droplet"></i>Chuva</button>
+              <button type="button" data-series="wind" aria-pressed="false"><i data-icon="wind"></i>Vento</button>
+            </div>
+            <div class="chart" id="chart">
+              <canvas id="chart-canvas" role="img" aria-label="Gráfico da previsão por hora"></canvas>
+              <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden></div>
+            </div>
+            <div class="hour-strip" id="hours" aria-label="Horários em destaque"></div>
+          </div>
+        </section>
+
+        <section class="week card" id="sete-dias" aria-labelledby="week-title">
+          <div class="card-head">
+            <div class="card-title"><span class="card-icon violet"><i data-icon="calendar"></i></span><div><h2 id="week-title">Próximos 7 dias</h2><p>Previsão diária</p></div></div>
+          </div>
+          <div class="week-list" id="week-list"></div>
+        </section>
+
+        <div class="conditions-heading" id="condicoes">
+          <h2 id="conditions-title">Condições de hoje</h2>
+          <div class="condition-actions"><span id="conditions-date"></span><button type="button" id="weather-details-trigger" class="weather-details-trigger" aria-haspopup="dialog"><i data-icon="bars"></i>Mais dados</button></div>
+        </div>
+
+        <section class="conditions-widgets" aria-labelledby="conditions-title">
+          <section class="metric card" aria-labelledby="humidity-title">
+            <div class="card-title"><span class="card-icon blue"><i data-icon="droplet"></i></span><h3 id="humidity-title">Umidade do ar</h3></div>
+            <div class="metric-body">
+              <div><p id="humidity-value" class="metric-value">—</p><p id="humidity-note" class="metric-note">Umidade relativa</p></div>
+              <div aria-hidden="true" class="gauge" id="humidity-gauge"><i data-icon="droplet"></i></div>
+            </div>
+          </section>
+
+          <section class="metric card" aria-labelledby="wind-title">
+            <div class="card-title"><span class="card-icon mint"><i data-icon="wind"></i></span><h3 id="wind-title">Vento</h3></div>
+            <div class="metric-body">
+              <div><p id="wind-value" class="metric-value">—</p><p id="wind-note" class="metric-note">Velocidade atual</p></div>
+              <div class="compass" aria-hidden="true"><span class="compass-n">N</span><span class="compass-e">L</span><span class="compass-s">S</span><span class="compass-w">O</span><i data-icon="compass-arrow" id="wind-arrow"></i></div>
+            </div>
+          </section>
+
+          <section class="metric card" aria-labelledby="pressure-title">
+            <div class="card-title"><span class="card-icon violet"><i data-icon="pressure"></i></span><h3 id="pressure-title">Pressão</h3></div>
+            <div class="metric-body"><div><p id="pressure-value" class="metric-value">—</p><p class="metric-note">Nível do mar</p></div></div>
+          </section>
+
+          <section class="metric card" aria-labelledby="uv-title">
+            <div class="card-title"><span class="card-icon amber"><i data-icon="sun"></i></span><h3 id="uv-title">Índice UV</h3></div>
+            <div class="metric-body"><div><p id="uv-value" class="metric-value">—</p><p class="metric-note">Máximo de hoje</p></div></div>
+          </section>
+
+          <section class="metric card" aria-labelledby="visibility-title">
+            <div class="card-title"><span class="card-icon blue"><i data-icon="eye"></i></span><h3 id="visibility-title">Visibilidade</h3></div>
+            <div class="metric-body"><div><p id="visibility-value" class="metric-value">—</p><p id="visibility-note" class="metric-note">Previsão por hora</p></div></div>
+          </section>
+
+          <section class="metric sun-card astronomy-card card" aria-labelledby="sun-title">
+            <h3 class="sr-only" id="sun-title">Sol e Lua</h3>
+            <div class="astronomy-switch" role="group" aria-label="Informações astronômicas">
+              <button type="button" data-astro-view="solar" aria-controls="solar-panel" aria-pressed="true"><i data-icon="sun"></i>Sol</button>
+              <button type="button" data-astro-view="moon" aria-controls="lunar-panel" aria-pressed="false"><i data-icon="moon"></i>Lua</button>
+            </div>
+            <div id="solar-panel">
+              <div class="sun-track" aria-hidden="true"><div class="sun-arc"></div><div class="sun-marker" id="sun-marker"></div></div>
+              <div class="sun-times">
+                <div><span class="sun-label">Nascer do sol</span><span class="sun-label-short" aria-hidden="true">Nascer</span><strong id="sunrise">—</strong></div>
+                <div><span class="sun-label">Pôr do sol</span><span class="sun-label-short" aria-hidden="true">Pôr</span><strong id="sunset">—</strong></div>
+              </div>
+            </div>
+            <div id="lunar-panel" hidden>
+              <div class="lunar-summary">
+                <canvas id="lunar-disc" width="64" height="64" aria-hidden="true"></canvas>
+                <div><strong id="lunar-phase">—</strong><small id="lunar-illumination"></small></div>
+                <button class="bare" id="moon-details" type="button" aria-label="Ver próximas fases da Lua" title="Ver próximas fases da Lua" aria-haspopup="dialog"><i data-icon="calendar"></i></button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+      <footer class="page-footer"><span>Horários locais da cidade selecionada.</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Fonte: Open-Meteo</a></footer>
+    </main>
+  </div>
+
+  <div class="screen-weather" aria-hidden="true">
+    <span class="effect-heat"></span><span class="effect-lightning"></span><span class="effect-lightning-glow"></span>
+  </div>
+  <canvas class="rain-screen" id="rain-screen" aria-hidden="true" hidden></canvas>
+  <canvas class="snow-screen" id="snow-screen" aria-hidden="true" hidden></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="air-refraction" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".013 .07" numOctaves="2" seed="6" result="air-noise"/>
+        <feOffset in="air-noise" id="heat-flow" result="moving-air"/>
+        <feDisplacementMap in="SourceGraphic" in2="moving-air" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="weather-toasts">
+    <div class="location-toast radar-arrival-toast" id="radar-arrival-toast" role="group" aria-labelledby="radar-arrival-title" hidden>
+      <span class="location-toast-icon" aria-hidden="true"><i data-icon="radar"></i></span>
+      <div><strong id="radar-arrival-title">Chuva se aproximando</strong><p id="radar-arrival-message"></p><button class="location-toast-action" id="radar-arrival-alerts" type="button">Ver alertas</button></div>
+      <button class="bare" id="radar-arrival-close" type="button" aria-label="Fechar aviso de chegada de chuva"><i data-icon="close"></i></button>
+    </div>
+    <div class="location-toast" id="location-toast" hidden>
+      <span class="location-toast-icon" aria-hidden="true"><i data-icon="locate"></i></span>
+      <div>
+        <p id="location-toast-message"></p>
+        <button class="location-toast-action" id="location-toast-search" type="button">Buscar cidade</button>
+      </div>
+      <button class="bare" id="location-toast-close" type="button" aria-label="Fechar aviso de localização"><i data-icon="close"></i></button>
+    </div>
+  </div>
+  <dialog id="weather-alert-dialog" class="weather-alert-dialog" aria-labelledby="weather-alert-title">
+    <div class="dialog-header">
+      <div><p class="eyebrow" id="weather-alert-city"></p><h2 id="weather-alert-title">Alertas meteorológicos</h2></div>
+      <button class="tool-button" id="weather-alert-close" type="button" aria-label="Fechar alertas meteorológicos" autofocus><i data-icon="close"></i></button>
+    </div>
+    <p class="weather-alert-period">Próximas 6 horas</p>
+    <div id="weather-alert-list" class="weather-alert-list"></div>
+    <footer class="weather-alert-sources"><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Previsão Open-Meteo</a><a id="weather-alert-inmet" href="https://avisos.inmet.gov.br/" target="_blank" rel="noopener" hidden>Avisos oficiais do INMET</a></footer>
+  </dialog>
+  <dialog id="day-dialog" aria-labelledby="day-dialog-title">
+    <div class="dialog-header"><div><p class="eyebrow" id="day-dialog-city"></p><h2 id="day-dialog-title"></h2></div><button type="button" class="tool-button" id="close-day" aria-label="Fechar detalhes"><i data-icon="close"></i></button></div>
+    <div id="day-dialog-content"></div>
+  </dialog>
+  <dialog id="moon-dialog" aria-labelledby="moon-dialog-title">
+    <div class="dialog-header">
+      <h2 id="moon-dialog-title">Fases da Lua</h2>
+      <button class="tool-button" id="close-moon" type="button" aria-label="Fechar fases da Lua"><i data-icon="close"></i></button>
+    </div>
+    <dl class="moon-phase-list" id="moon-phase-list"></dl>
+  </dialog>
+  <dialog id="effects-dialog" class="weather-effects-dialog" aria-labelledby="effects-title">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Demonstração</p><h2 id="effects-title">Efeitos do tempo</h2></div>
+      <button class="tool-button" id="close-effects" type="button" aria-label="Fechar demonstração"><i data-icon="close"></i></button>
+    </div>
+    <div class="weather-demo-options" role="group" aria-label="Escolher efeito">
+      <button type="button" data-effect-demo="rain" aria-pressed="false"><i data-icon="rain"></i>Chuva forte</button>
+      <button type="button" data-effect-demo="storm" aria-pressed="false"><i data-icon="storm"></i>Trovoada</button>
+      <button type="button" data-effect-demo="wind" aria-pressed="false"><i data-icon="wind"></i>Vento</button>
+      <button type="button" data-effect-demo="heat" aria-pressed="false"><i data-icon="sun"></i>Calor</button>
+      <button type="button" data-effect-demo="snow" aria-pressed="false"><i data-icon="snow"></i>Neve</button>
+      <button type="button" data-effect-demo="blizzard" aria-pressed="false"><i data-icon="snow"></i>Nevasca</button>
+      <button type="button" data-effect-demo="hurricane" aria-pressed="false"><i data-icon="activity"></i>Furacão</button>
+    </div>
+    <div class="weather-demo-controls">
+      <button class="weather-demo-button" id="demo-motion" type="button"><i data-icon="pause"></i><span>Pausar animações</span></button>
+      <button class="weather-demo-button" id="demo-thunder" type="button" hidden><i data-icon="speaker"></i>Ouvir trovão</button>
+      <span class="weather-demo-feedback" id="demo-audio-status" role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,335 @@
+.hourly {
+  display: flex;
+  flex-direction: column;
+}
+
+.forecast-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #cad8e6;
+  border-radius: 9px;
+  background: #e2ebf5;
+  box-shadow: inset 0 1px 2px #33557314;
+}
+
+.forecast-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #456480;
+  font-size: .79rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.forecast-switcher button:hover {
+  color: #255d93;
+  background: #f1f7fd80;
+}
+
+.forecast-switcher button[aria-pressed="true"] {
+  color: #235e96;
+  background: #f8fcff;
+  border-color: #bfd1e5;
+  box-shadow: 0 1px 3px #355e8720;
+}
+
+.hourly-panel,
+.radar-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.radar-panel {
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.radar-map-wrap {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: clamp(6.5rem, 18vh, 11rem);
+  overflow: hidden;
+  border: 1px solid #c2d2e3;
+  border-radius: 9px;
+  background: #dce8f4;
+}
+
+.radar-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #dce8f4;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.radar-map .radar-base-tiles {
+  filter: saturate(.68);
+}
+
+.radar-map :is(.leaflet-left .leaflet-control, .leaflet-top .leaflet-control) {
+  margin: 6px 0 0 6px;
+}
+
+.radar-map .leaflet-control-zoom {
+  border: 1px solid #b8cada;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px #31516f25;
+}
+
+.radar-map .leaflet-control-zoom a {
+  width: 25px;
+  height: 25px;
+  line-height: 24px;
+  background: #f9fcff;
+  color: #2c5378;
+  font-size: 1rem;
+}
+
+.radar-map .leaflet-control-zoom a:hover {
+  background: #eaf3fd;
+}
+
+.radar-map .leaflet-control-attribution {
+  max-width: 100%;
+  background: #f8fbfff2;
+  color: #30465b;
+  font-size: .65rem;
+  line-height: 1.25;
+}
+
+.radar-map .leaflet-control-attribution a {
+  color: #285b91;
+}
+
+.radar-map .leaflet-tooltip {
+  padding: 1px 5px;
+  border-color: #a9c2de;
+  background: #f8fcfff2;
+  color: #21394e;
+  font-size: .68rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.radar-motion {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 6px;
+  border: 1px solid #c8d9eb;
+  border-radius: 7px;
+  background: #edf5fc;
+  color: #3c5c79;
+  font-size: .74rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.radar-motion[data-state="arrival"],
+.radar-motion[data-state="raining"] {
+  border-color: #adc9e6;
+  background: #e0edfc;
+  color: #124676;
+  font-weight: 800;
+}
+
+.radar-motion[data-state="history"] {
+  border-color: transparent;
+  background: #e9eff6;
+}
+
+.radar-motion-label {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-motion-direction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: #194b78;
+  font-size: .66rem;
+  font-weight: 850;
+}
+
+.radar-motion-direction[hidden] {
+  display: none;
+}
+
+.radar-motion-direction::before,
+.radar-motion-arrow::before,
+.radar-motion-arrow::after {
+  content: "";
+  clip-path: polygon(0 32%, 58% 32%, 58% 0, 100% 50%, 58% 100%, 58% 68%, 0 68%);
+}
+
+.radar-motion-direction::before {
+  width: 11px;
+  height: 9px;
+  background: currentColor;
+  transform: rotate(var(--bearing));
+}
+
+.radar-motion-marker {
+  pointer-events: none;
+}
+
+.radar-motion-arrow {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  transform: rotate(var(--bearing));
+  filter: drop-shadow(0 1px 2px #16345980);
+}
+
+.radar-motion-arrow::before,
+.radar-motion-arrow::after {
+  grid-area: 1 / 1;
+}
+
+.radar-motion-arrow::before {
+  width: 30px;
+  height: 20px;
+  background: #fff;
+}
+
+.radar-motion-arrow::after {
+  width: 25px;
+  height: 15px;
+  background: #154a7b;
+}
+
+.radar-center,
+.radar-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #bad0e8;
+  border-radius: 7px;
+  background: #f5faff;
+  color: #2b6196;
+  box-shadow: 0 1px 3px #3d65891c;
+  font-size: .8rem;
+}
+
+.radar-center {
+  position: absolute;
+  z-index: 900;
+  top: 6px;
+  right: 6px;
+}
+
+.radar-center:is(:hover, :focus-visible),
+.radar-play:is(:hover, :focus-visible) {
+  background: #dceafb;
+}
+
+.radar-map-feedback {
+  position: absolute;
+  z-index: 700;
+  inset: auto 7px 21px auto;
+  width: fit-content;
+  max-width: calc(100% - 45px);
+  padding: 5px 7px;
+  color: #294969;
+  background: #f8fbfff0;
+  border: 1px solid #b8cde3;
+  border-radius: 7px;
+  box-shadow: 0 1px 6px #20406a24;
+  font-size: .68rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.radar-map-feedback:empty {
+  display: none;
+}
+
+.radar-timeline,
+.radar-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.radar-timeline input {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  accent-color: #387fbe;
+  cursor: pointer;
+}
+
+.radar-timeline time {
+  min-width: 2.55rem;
+  color: #294562;
+  font-weight: 800;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.radar-footer {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.25;
+}
+
+.radar-footer a {
+  flex: none;
+  color: #2b6096;
+  font-weight: 750;
+}
+
+.radar-footer a:hover {
+  text-decoration: underline;
+}
+
+#radar-retry {
+  padding: 0;
+  border: 0;
+  color: #24568a;
+  background: transparent;
+  font-size: .67rem;
+  font-weight: 750;
+}
+
+@media (min-width: 701px) {
+  @container forecast-panel (max-width: 37.5rem) {
+    .forecast-switcher button > i { display: none; }
+  }
+}
+
+@media (max-width: 700px) {
+  .radar-map-wrap { min-height: 13rem; }
+}
+
+@media (max-width: 540px) {
+  .radar-map-wrap { min-height: clamp(10rem, 25vh, 14rem); }
+}

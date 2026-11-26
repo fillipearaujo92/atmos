@@ -1,0 +1,136 @@
+.weather-alert-button {
+  position: relative;
+}
+
+.weather-alert-button.has-alerts {
+  color: #754616;
+  border-color: #e6c78f;
+  background: linear-gradient(#fffaf0, #f8ead2);
+}
+
+.weather-alert-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  padding-inline: 3px;
+  color: #fff;
+  background: #884e15;
+  border: 1px solid #fff5e3;
+  border-radius: 99px;
+  font-size: .65rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.radar-arrival-toast {
+  background: linear-gradient(155deg, #fbfdff, #eaf4ff);
+  border-color: #accbea;
+}
+
+.radar-arrival-toast .location-toast-icon {
+  color: #23649e;
+  background: #dcecfb;
+  border-color: #c0d8ef;
+}
+
+.radar-arrival-toast strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #1c4e7d;
+  font: 800 .92rem/1.35 var(--title);
+}
+
+.weather-alert-dialog {
+  width: min(31rem, calc(100% - 26px));
+  max-height: min(35rem, calc(100dvh - 26px));
+  padding: clamp(15px, 3vw, 23px);
+}
+
+.weather-alert-period {
+  margin: 2px 0 12px;
+  color: #486480;
+  font-size: .86rem;
+}
+
+.weather-alert-list {
+  display: grid;
+  gap: 8px;
+}
+
+.weather-alert-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 9px;
+  padding: 11px;
+  background: #fff8ea;
+  border: 1px solid #ebd5ae;
+  border-radius: 11px;
+}
+
+.weather-alert-item[data-kind="radar"] {
+  background: #f2f8ff;
+  border-color: #c3daee;
+}
+
+.weather-alert-item h3 {
+  font: 800 .9rem/1.3 var(--title);
+}
+
+.weather-alert-item .location-toast-icon {
+  color: #814f1a;
+}
+
+.weather-alert-item[data-kind="radar"] .location-toast-icon {
+  color: #275d8a;
+  background: #dcecfb;
+  border-color: #c0d8ef;
+}
+
+.weather-alert-item p,
+.weather-alert-empty {
+  margin-top: 3px;
+  color: #334e6b;
+  font-size: .87rem;
+  line-height: 1.45;
+}
+
+.weather-alert-item small {
+  display: block;
+  margin-top: 4px;
+  color: #4f657d;
+  font-size: .73rem;
+}
+
+.weather-alert-empty {
+  margin: 0;
+  padding: 12px;
+  background: #f6faff;
+  border: 1px solid #d2dfeb;
+  border-radius: 10px;
+}
+
+.weather-alert-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin-top: 13px;
+  color: #245e91;
+  font-size: .79rem;
+}
+
+.weather-alert-sources a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .toolbar-controls { gap: 6px; }
+}
+
+@media (max-width: 350px) {
+  .toolbar-controls .tool-button { width: 32px; }
+  .toolbar-controls .unit-toggle button { min-width: 28px; }
+}

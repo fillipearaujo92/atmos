@@ -1,0 +1,106 @@
+.astronomy-switch {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid #cad7e5;
+  border-radius: 9px;
+  background: #e5eef7;
+}
+
+.astronomy-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #415d78;
+  background: transparent;
+  font-size: .78rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.astronomy-switch button[aria-pressed="true"] {
+  border-color: #c0d0e2;
+  color: #224361;
+  background: #f8fbff;
+  box-shadow: 0 1px 3px #45638117;
+}
+
+.astronomy-switch button:hover { color: #20517f; }
+.astronomy-switch button[aria-pressed="true"] > i { color: #9a6c28; }
+.astronomy-switch button[data-astro-view="moon"][aria-pressed="true"] > i { color: #5b6b9a; }
+
+.lunar-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 43px;
+  margin-top: 4px;
+}
+
+#lunar-disc {
+  width: clamp(35px, 7vh, 54px);
+  height: auto;
+  filter: drop-shadow(0 2px 3px #3b577c56);
+}
+
+.lunar-summary :is(strong, small) {
+  display: block;
+  line-height: 1.22;
+}
+
+.lunar-summary strong {
+  color: var(--ink);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.lunar-summary small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.moon-phase-list { margin: 12px 0 0; }
+.moon-phase-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid #d3deea;
+}
+.moon-phase-list dt {
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 750;
+}
+.moon-phase-list dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (min-width: 701px) and (max-height: 640px) {
+  .astronomy-switch button { min-height: 20px; }
+  .lunar-summary { min-height: 38px; }
+  #lunar-disc { width: 37px; }
+}
+
+@media (min-width: 701px) {
+  @container forecast-panel (max-width: 37.5rem) {
+    .lunar-summary { gap: 4px; }
+    .lunar-summary strong { font-size: .74rem; }
+    .lunar-summary small { font-size: .67rem; }
+    #lunar-disc { width: 32px; }
+  }
+}
